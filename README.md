@@ -205,7 +205,7 @@ Open `http://localhost:5173/` in your browser.
 # Compile TypeScript & build Vite production bundle
 npm run build
 ```
-[![Watch the video](https://github.com/Prashant44-cell/ProductIQ/blob/main/UniHack.mp4)
+
 
 
 
