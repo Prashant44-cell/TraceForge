@@ -5,7 +5,8 @@ import {
   Table, 
   Eye, 
   FileCode,
-  Scan
+  Scan,
+  Info
 } from 'lucide-react';
 
 interface DocumentAIViewerProps {
@@ -195,8 +196,9 @@ export const DocumentAIViewer: React.FC<DocumentAIViewerProps> = ({ documents })
               </div>
             </div>
           ) : (
-            <div className="p-3 rounded-lg bg-slate-900/60 border border-slate-800 text-xs text-slate-400">
-              💡 Click any bounding box on the PDF canvas to inspect OCR metadata and confidence.
+            <div className="flex items-start gap-2 rounded-lg border border-slate-800 bg-slate-900/60 p-3 text-xs text-slate-400">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-700" aria-hidden="true" />
+              <span>Click any bounding box on the PDF canvas to inspect OCR metadata and confidence.</span>
             </div>
           )}
 

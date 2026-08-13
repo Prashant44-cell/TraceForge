@@ -1,9 +1,20 @@
 import React, { useState } from 'react';
-import type { NavigationTab, EnrichedProduct, KnowledgeGraph } from './types';
-import { INITIAL_PRODUCTS, INITIAL_KNOWLEDGE_GRAPH } from './data/mockCatalog';
-
-import { Navbar } from './components/Navbar';
-import { OverviewDashboard } from './components/Dashboard/OverviewDashboard';
+import { Navigate, Route, Routes, useParams } from 'react-router-dom';
+import type { EnrichedProduct, KnowledgeGraph } from './types';
+import { INITIAL_KNOWLEDGE_GRAPH, INITIAL_PRODUCTS } from './data/mockCatalog';
+import { WorkbenchProvider } from './workbench/WorkbenchContext';
+import { WorkbenchShell } from './workbench/WorkbenchShell';
+import { WelcomeGate, WelcomePage } from './workbench/WelcomePage';
+import { MemberGate, MemberProvider } from './workbench/MemberContext';
+import { WorkspaceHome } from './workbench/pages/WorkspaceHome';
+import { ImportsPage } from './workbench/pages/Imports';
+import { ImportWizard } from './workbench/pages/ImportWizard';
+import { BatchDetails } from './workbench/pages/BatchDetails';
+import { ReviewQueue } from './workbench/pages/ReviewQueue';
+import { CatalogPage } from './workbench/pages/Catalog';
+import { RelationshipsPage } from './workbench/pages/Relationships';
+import { ProfilePage } from './workbench/pages/Profile';
+import { SettingsPage } from './workbench/pages/Settings';
 import { EnrichmentPipelineView } from './components/Pipeline/EnrichmentPipelineView';
 import { DocumentAIViewer } from './components/OCR/DocumentAIViewer';
 import { KnowledgeGraphViewer } from './components/Graph/KnowledgeGraphViewer';
@@ -16,179 +27,33 @@ import { RadialUseCaseDiagram } from './components/Diagrams/RadialUseCaseDiagram
 import { SprintRoadmap } from './components/Diagrams/SprintRoadmap';
 import { AiProductCopilot } from './components/Copilot/AiProductCopilot';
 
-export const App: React.FC = () => {
+function LegacyDemo() {
+  const { view } = useParams();
   const [products, setProducts] = useState<EnrichedProduct[]>(INITIAL_PRODUCTS);
-  const [knowledgeGraph, setKnowledgeGraph] = useState<KnowledgeGraph>(INITIAL_KNOWLEDGE_GRAPH);
-  const [activeTab, setActiveTab] = useState<NavigationTab>('overview');
-  const [selectedReviewProduct, setSelectedReviewProduct] = useState<EnrichedProduct | null>(null);
-
-  const [isCopilotOpen, setIsCopilotOpen] = useState<boolean>(false);
-  const [copilotInitialQuery, setCopilotInitialQuery] = useState<string>('');
-
-  const reviewCount = products.filter(p => p.status === 'review_needed').length;
-
-  const handlePipelineCompleted = (newProduct: EnrichedProduct) => {
-    setProducts(prev => [newProduct, ...prev]);
-
-    // Update Knowledge Graph
-    setKnowledgeGraph(prev => {
-      const newNodeId = newProduct.id;
-      const updatedNodes = [
-        ...prev.nodes,
-        {
-          id: newNodeId,
-          label: `${newProduct.brand} ${newProduct.part_number}`,
-          type: 'Product' as const,
-          color: '#3b82f6',
-          properties: { sku: newProduct.canonical_sku, brand: newProduct.brand }
-        }
-      ];
-
-      return {
-        ...prev,
-        nodes: updatedNodes
-      };
-    });
+  const [graph, setGraph] = useState<KnowledgeGraph>(INITIAL_KNOWLEDGE_GRAPH);
+  const [selected, setSelected] = useState<EnrichedProduct | null>(null);
+  const [copilotOpen, setCopilotOpen] = useState(false);
+  const [copilotQuery, setCopilotQuery] = useState('');
+  const addProduct = (product: EnrichedProduct) => {
+    setProducts(current => [product, ...current]);
+    setGraph(current => ({ ...current, nodes: [...current.nodes, { id: product.id, label: `${product.brand} ${product.part_number}`, type: 'Product', color: '#3b82f6', properties: { sku: product.canonical_sku, brand: product.brand } }] }));
   };
+  const approve = (productId: string, resolved: Record<string, string>) => setProducts(current => current.map(product => product.id !== productId ? product : { ...product, attributes: Object.fromEntries(Object.entries(product.attributes).map(([key, attr]) => [key, resolved[key] ? { ...attr, value: resolved[key], status: 'verified' as const } : attr])), conflicts: [], status: 'published' as const, published_at: new Date().toISOString() }));
+  let content: React.ReactNode;
+  if (view === 'pipeline') content = <EnrichmentPipelineView onPipelineCompleted={addProduct} />;
+  else if (view === 'ocr') content = <DocumentAIViewer documents={products.flatMap(product => product.sources)} />;
+  else if (view === 'catalog') content = <ProductCatalogView products={products} onOpenCopilotWithQuery={query => { setCopilotQuery(query); setCopilotOpen(true); }} />;
+  else if (view === 'graph') content = <KnowledgeGraphViewer graph={graph} />;
+  else if (view === 'review') content = <HITLReviewStudio products={products} selectedProduct={selected} setSelectedProduct={setSelected} onApproveProduct={approve} />;
+  else if (view === 'api') content = <ApiSandboxView />;
+  else if (view === 'monitoring') content = <ContinuousMonitoringView />;
+  else if (view === 'architecture') content = <ArchitectureDiagram />;
+  else if (view === 'usecases') content = <RadialUseCaseDiagram />;
+  else if (view === 'roadmap') content = <SprintRoadmap />;
+  else return <Navigate to="/advanced/pipeline" replace />;
+  return <div className="advanced-demo -m-4 min-h-[calc(100vh-112px)] rounded-xl bg-slate-50 p-4 text-slate-700 sm:-m-6 sm:p-6">{content}<AiProductCopilot isOpen={copilotOpen} onClose={() => setCopilotOpen(false)} initialQuery={copilotQuery} /></div>;
+}
 
-  const handleApproveProduct = (productId: string, resolvedAttributes: Record<string, string>) => {
-    setProducts(prev => prev.map(p => {
-      if (p.id !== productId) return p;
-
-      const updatedAttrs = { ...p.attributes };
-      Object.entries(resolvedAttributes).forEach(([key, val]) => {
-        if (updatedAttrs[key]) {
-          updatedAttrs[key] = {
-            ...updatedAttrs[key],
-            value: val,
-            status: 'verified',
-            confidence: 0.99
-          };
-        }
-      });
-
-      return {
-        ...p,
-        attributes: updatedAttrs,
-        conflicts: [],
-        status: 'published',
-        confidence_score: 0.99,
-        published_at: new Date().toISOString(),
-        provenance_history: [
-          ...p.provenance_history,
-          {
-            timestamp: new Date().toISOString(),
-            action: 'Approved & Published',
-            actor: 'Human Reviewer (HITL Studio)',
-            details: 'Resolved conflicts and published canonical profile to PIM/ERP'
-          }
-        ]
-      };
-    }));
-  };
-
-  const handleOpenCopilotWithQuery = (q: string) => {
-    setCopilotInitialQuery(q);
-    setIsCopilotOpen(true);
-  };
-
-  // Collect all documents across products for OCR Viewer
-  const allDocuments = products.flatMap(p => p.sources);
-
-  return (
-    <div className="min-h-screen bg-[#080c14] text-slate-100 flex flex-col font-sans">
-      {/* Top Navbar */}
-      <Navbar
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        reviewCount={reviewCount}
-        onOpenCopilot={() => {
-          setCopilotInitialQuery('');
-          setIsCopilotOpen(true);
-        }}
-      />
-
-      {/* Main Workspace Body */}
-      <main className="flex-1 max-w-[1700px] w-full mx-auto p-4 sm:p-6">
-        {activeTab === 'overview' && (
-          <OverviewDashboard
-            products={products}
-            setActiveTab={setActiveTab}
-            onSelectProductForReview={prod => setSelectedReviewProduct(prod)}
-          />
-        )}
-
-        {activeTab === 'pipeline' && (
-          <EnrichmentPipelineView
-            onPipelineCompleted={handlePipelineCompleted}
-          />
-        )}
-
-        {activeTab === 'catalog' && (
-          <ProductCatalogView
-            products={products}
-            onOpenCopilotWithQuery={handleOpenCopilotWithQuery}
-          />
-        )}
-
-        {activeTab === 'document_ocr' && (
-          <DocumentAIViewer
-            documents={allDocuments}
-          />
-        )}
-
-        {activeTab === 'knowledge_graph' && (
-          <KnowledgeGraphViewer
-            graph={knowledgeGraph}
-          />
-        )}
-
-        {activeTab === 'review_studio' && (
-          <HITLReviewStudio
-            products={products}
-            selectedProduct={selectedReviewProduct}
-            setSelectedProduct={setSelectedReviewProduct}
-            onApproveProduct={handleApproveProduct}
-          />
-        )}
-
-        {activeTab === 'api_sandbox' && (
-          <ApiSandboxView />
-        )}
-
-        {activeTab === 'monitoring' && (
-          <ContinuousMonitoringView />
-        )}
-
-        {activeTab === 'architecture' && (
-          <ArchitectureDiagram />
-        )}
-
-        {activeTab === 'usecases' && (
-          <RadialUseCaseDiagram />
-        )}
-
-        {activeTab === 'roadmap' && (
-          <SprintRoadmap />
-        )}
-      </main>
-
-      {/* AI Copilot Chat Widget */}
-      <AiProductCopilot
-        isOpen={isCopilotOpen}
-        onClose={() => setIsCopilotOpen(false)}
-        initialQuery={copilotInitialQuery}
-      />
-
-      {/* Footer */}
-      <footer className="border-t border-slate-800/80 bg-[#0b0f19] py-4 px-6 text-center text-xs text-slate-400">
-        <div className="max-w-[1700px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>AI-Powered Product Intelligence Platform MVP &bull; 8–12-Week Delivery Blueprint</span>
-          <span className="font-mono text-[11px]">RAG Vector DB + Document AI OCR + Knowledge Graph + HITL Studio</span>
-        </div>
-      </footer>
-    </div>
-  );
-};
-
-export default App;
+export default function App() {
+  return <WorkbenchProvider><MemberProvider><Routes><Route path="welcome" element={<WelcomePage />} /><Route element={<WelcomeGate><MemberGate><WorkbenchShell /></MemberGate></WelcomeGate>}><Route index element={<WorkspaceHome />} /><Route path="imports" element={<ImportsPage />} /><Route path="imports/new" element={<ImportWizard />} /><Route path="imports/:batchId" element={<BatchDetails />} /><Route path="review" element={<ReviewQueue />} /><Route path="catalog" element={<CatalogPage />} /><Route path="relationships" element={<RelationshipsPage />} /><Route path="profile" element={<ProfilePage />} /><Route path="settings" element={<SettingsPage />} /><Route path="advanced/:view" element={<LegacyDemo />} /><Route path="*" element={<Navigate to="/" replace />} /></Route></Routes></MemberProvider></WorkbenchProvider>;
+}

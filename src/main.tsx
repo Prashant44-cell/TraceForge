@@ -1,10 +1,20 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
 import App from './App.tsx'
 import './index.css'
+import '@fontsource/fira-sans/latin-400.css'
+import '@fontsource/fira-sans/latin-500.css'
+import '@fontsource/fira-sans/latin-600.css'
+import '@fontsource/fira-sans/latin-700.css'
+import '@fontsource/fira-code/latin-500.css'
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-)
+async function start() {
+  await document.fonts.ready
+  ReactDOM.createRoot(document.getElementById('root')!).render(
+    <React.StrictMode><BrowserRouter><App /></BrowserRouter></React.StrictMode>,
+  )
+  document.documentElement.classList.add('fonts-ready')
+}
+
+void start()

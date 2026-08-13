@@ -47,7 +47,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-[#0b0f19]/90 backdrop-blur-md border-b border-slate-800/80">
+    <header className="advanced-demo sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
       {/* Top Header Row */}
       <div className="max-w-[1700px] mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between">
         <div className="flex items-center gap-3">

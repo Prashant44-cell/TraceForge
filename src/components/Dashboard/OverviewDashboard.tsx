@@ -35,7 +35,7 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
   const reviewProducts = products.filter(p => p.status === 'review_needed');
 
   return (
-    <div className="space-y-6">
+    <div className="advanced-demo space-y-6">
       {/* Top Banner */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-900/40 via-indigo-900/30 to-slate-900 p-6 border border-blue-500/20 shadow-xl">
         <div className="absolute right-0 top-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl -z-10 pointer-events-none" />

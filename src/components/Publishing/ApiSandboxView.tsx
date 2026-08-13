@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import type { ApiCallResponse } from '../../services/apiService';
 import { ApiService } from '../../services/apiService';
 import { 
@@ -136,9 +136,8 @@ export const ApiSandboxView: React.FC = () => {
 
   const selectedEndpointObj = endpoints.find(e => e.id === activeEndpoint);
 
-  const curlSnippet = `curl -X POST "https://api.productiq.ai/api/v1/${activeEndpoint}" \\
+  const curlSnippet = `curl -X POST "https://api.traceforge.ai/api/v1/${activeEndpoint}" \\
   -H "Content-Type: application/json" \\
-  -H "Authorization: Bearer prod_iq_test_token" \\
   -d '${requestPayload.replace(/\n/g, '')}'`;
 
   return (

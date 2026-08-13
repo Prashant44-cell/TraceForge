@@ -83,9 +83,9 @@ export const AiProductCopilot: React.FC<AiProductCopilotProps> = ({
   ];
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 w-96 sm:w-[420px] h-[580px] glass-panel-glow rounded-2xl border border-blue-500/40 shadow-2xl flex flex-col overflow-hidden bg-slate-950/95 animate-fadeIn">
+    <div role="dialog" aria-label="Demo Product Copilot" className="fixed inset-x-4 bottom-4 z-50 flex h-[min(580px,calc(100dvh-2rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[420px]">
       {/* Drawer Header */}
-      <div className="p-4 bg-gradient-to-r from-blue-900/60 to-indigo-900/60 border-b border-blue-500/20 flex items-center justify-between">
+      <div className="flex items-center justify-between border-b border-slate-200 bg-white p-4">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-lg bg-blue-500/20 text-cyan-300 flex items-center justify-center border border-blue-500/30">
             <Sparkles className="w-4 h-4 animate-pulse" />
@@ -101,6 +101,7 @@ export const AiProductCopilot: React.FC<AiProductCopilotProps> = ({
 
         <button
           onClick={onClose}
+          aria-label="Close Product Copilot"
           className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition-all"
         >
           <X className="w-5 h-5" />
@@ -122,7 +123,7 @@ export const AiProductCopilot: React.FC<AiProductCopilotProps> = ({
       </div>
 
       {/* Messages Scroll Area */}
-      <div className="flex-1 p-4 overflow-y-auto space-y-3.5 text-xs">
+      <div className="flex-1 p-4 overflow-y-auto space-y-3.5 text-xs" aria-live="polite">
         {messages.map(msg => (
           <div
             key={msg.id}
@@ -190,10 +191,12 @@ export const AiProductCopilot: React.FC<AiProductCopilotProps> = ({
           value={query}
           onChange={e => setQuery(e.target.value)}
           placeholder="Ask AI Copilot about any product spec..."
+          aria-label="Ask Product Copilot"
           className="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-blue-500 font-mono"
         />
         <button
           type="submit"
+          aria-label="Send message"
           disabled={!query.trim() || isTyping}
           className="p-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white disabled:opacity-40 transition-all shadow-md shadow-blue-600/20"
         >

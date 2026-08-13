@@ -45,8 +45,6 @@ export const KnowledgeGraphViewer: React.FC<KnowledgeGraphViewerProps> = ({ grap
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animId: number;
-
     const render = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -59,14 +57,14 @@ export const KnowledgeGraphViewer: React.FC<KnowledgeGraphViewerProps> = ({ grap
           ctx.beginPath();
           ctx.moveTo(sourceNode.x, sourceNode.y);
           ctx.lineTo(targetNode.x, targetNode.y);
-          ctx.strokeStyle = '#334155';
+          ctx.strokeStyle = '#94a3b8';
           ctx.lineWidth = 1.5;
           ctx.stroke();
 
           // Draw relation text along edge center
           const midX = (sourceNode.x + targetNode.x) / 2;
           const midY = (sourceNode.y + targetNode.y) / 2;
-          ctx.font = '9px Inter';
+          ctx.font = '9px Fira Sans';
           ctx.fillStyle = '#64748b';
           ctx.fillText(edge.relation, midX, midY);
         }
@@ -95,27 +93,24 @@ export const KnowledgeGraphViewer: React.FC<KnowledgeGraphViewerProps> = ({ grap
           ctx.strokeStyle = '#ffffff';
           ctx.stroke();
 
-          // Draw glowing ring
+          // Draw a clear selected-state ring.
           ctx.beginPath();
           ctx.arc(node.x, node.y, r + 6, 0, 2 * Math.PI);
-          ctx.strokeStyle = 'rgba(59, 130, 246, 0.5)';
+          ctx.strokeStyle = '#0369a1';
           ctx.lineWidth = 2;
           ctx.stroke();
         }
 
         // Draw Label
-        ctx.font = isSelected ? 'bold 11px Inter' : '10px Inter';
-        ctx.fillStyle = isSelected ? '#ffffff' : '#cbd5e1';
+        ctx.font = isSelected ? 'bold 11px Fira Sans' : '10px Fira Sans';
+        ctx.fillStyle = '#334155';
         ctx.fillText(node.label, node.x + r + 6, node.y + 4);
       });
 
       ctx.globalAlpha = 1.0;
-      animId = requestAnimationFrame(render);
     };
 
     render();
-
-    return () => cancelAnimationFrame(animId);
   }, [graph, selectedNodeType, searchQuery, selectedNode]);
 
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -166,7 +161,7 @@ export const KnowledgeGraphViewer: React.FC<KnowledgeGraphViewerProps> = ({ grap
             a.download = 'product_knowledge_graph_triples.nt';
             a.click();
           }}
-          className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition-all shadow-md shadow-emerald-600/20"
+          className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white font-semibold text-xs transition-colors"
         >
           <Download className="w-3.5 h-3.5" />
           <span>Export N-Triples RDF</span>
@@ -186,7 +181,7 @@ export const KnowledgeGraphViewer: React.FC<KnowledgeGraphViewerProps> = ({ grap
               onClick={() => setSelectedNodeType(t)}
               className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
                 selectedNodeType === t
-                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-semibold'
+                  ? 'bg-sky-100 text-sky-800 border border-sky-300 font-semibold'
                   : 'bg-slate-900 text-slate-400 hover:bg-slate-800'
               }`}
             >
@@ -223,6 +218,7 @@ export const KnowledgeGraphViewer: React.FC<KnowledgeGraphViewerProps> = ({ grap
               width={800}
               height={500}
               onClick={handleCanvasClick}
+              aria-label="Interactive product knowledge graph. Select a node to inspect its relationships."
               className="w-full h-full cursor-pointer"
             />
           </div>
