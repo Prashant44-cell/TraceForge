@@ -860,5 +860,4 @@ Update this README whenever any of the following change:
 - Required runtime configuration
 
 Keep documentation examples free from working credentials, tokens, secrets, private endpoints, or customer data.
-#   T r a c e F o r g e  
- 
+#
